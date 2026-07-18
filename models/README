@@ -1,0 +1,5 @@
+# Model checkpoints are saved here by train.py
+# connect4_v1.pt        ← latest checkpoint (overwritten each save)
+# connect4_iter010.pt   ← versioned snapshots
+#
+# Run train.py to generate the first checkpoint before starting the API.

@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 from game import Connect4, ROWS, COLS, PLAYER1, PLAYER2
@@ -60,6 +61,13 @@ app = FastAPI(
     description="Connect 4 powered by a self-play trained neural network + MCTS.",
     version="1.0.0",
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:4200"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

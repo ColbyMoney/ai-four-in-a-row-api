@@ -185,7 +185,7 @@ def get_move(data: BoardState):
     if not valid_moves:
         raise HTTPException(status_code=400, detail="No valid moves available.")
 
-    move = ai.best_move(game, use_mcts=data.use_mcts)
+    move = ai.best_move(game, use_mcts=True)
     probs = ai.move_probabilities(game) if data.use_mcts else {m: 0.0 for m in valid_moves}
     value = ai.evaluate_position(game)
 

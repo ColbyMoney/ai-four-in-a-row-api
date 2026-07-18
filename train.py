@@ -32,10 +32,10 @@ from model import build_model, FourInARowNet
 # Hyper-parameters
 # ---------------------------------------------------------------------------
 DEVICE             = "cuda" if torch.cuda.is_available() else "cpu"
-NUM_ITERATIONS     = 50
-GAMES_PER_ITER     = 100
-MCTS_SIMS          = 50
-PARALLEL_GAMES     = 64 # games evaluated simultaneously; sets GPU batch size
+NUM_ITERATIONS     = 100
+GAMES_PER_ITER     = 1000
+MCTS_SIMS          = 250
+PARALLEL_GAMES     = 200 # games evaluated simultaneously; sets GPU batch size
 REPLAY_BUFFER_SIZE = 50_000
 BATCH_SIZE         = 512
 EPOCHS_PER_ITER    = 5
@@ -267,7 +267,7 @@ def save_iteration_checkpoint(net: FourInARowNet, total_games: int) -> None:
     os.makedirs(CHECKPOINT_DIR, exist_ok=True)
     state     = {"total_games": total_games, "model_state": net.state_dict()}
     iter_path = os.path.join(
-        CHECKPOINT_DIR, f"ai-four-in-a-row-model-iteration-{total_games}.pt"
+        CHECKPOINT_DIR, f"ai-four-in-a-row-model-iteration-v2-{total_games}.pt"
     )
     torch.save(state, iter_path)
     torch.save(state, CHECKPOINT_PATH)

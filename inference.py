@@ -25,7 +25,7 @@ DEFAULT_MCTS_SIMS = 500  # more sims at inference time for stronger play
 DIFFICULTY_CHECKPOINTS: dict[str, str] = {
     "medium":   os.path.join("models", "ai-four-in-a-row-model-iteration-v1-45000.pt"),
     "hard": os.path.join("models", "ai-four-in-a-row-model-iteration-v2-13000.pt"),
-    "legendary":   os.path.join("models", "ai-four-in-a-row-model-iteration-v3-42000.pt"),
+    "legendary":   os.path.join("models", "ai-four-in-a-row-model-iteration-v3-50000.pt"),
 }
 
 # Cache one FourInARowAI instance per difficulty so repeated API calls don't reload weights.

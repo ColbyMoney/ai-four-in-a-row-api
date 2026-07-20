@@ -34,7 +34,7 @@ from model import build_model, FourInARowNet
 # Hyper-parameters
 # ---------------------------------------------------------------------------
 DEVICE             = "cuda" if torch.cuda.is_available() else "cpu"
-NUM_ITERATIONS     = 100
+NUM_ITERATIONS     = 50
 GAMES_PER_ITER     = 1000
 MCTS_SIMS          = 250
 PARALLEL_GAMES     = 200 # games evaluated simultaneously; sets GPU batch size

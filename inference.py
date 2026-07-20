@@ -22,6 +22,15 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 DEFAULT_CHECKPOINT = os.path.join("models", "ai-four-in-a-row-model-iteration-current.pt")
 DEFAULT_MCTS_SIMS = 500  # more sims at inference time for stronger play
 
+DIFFICULTY_CHECKPOINTS: dict[str, str] = {
+    "medium":   os.path.join("models", "ai-four-in-a-row-model-iteration-v1-45000.pt"),
+    "hard": os.path.join("models", "ai-four-in-a-row-model-iteration-v2-13000.pt"),
+    "legendary":   os.path.join("models", "ai-four-in-a-row-model-iteration-v3-42000.pt"),
+}
+
+# Cache one FourInARowAI instance per difficulty so repeated API calls don't reload weights.
+_ai_cache: dict[str, "FourInARowAI"] = {}
+
 
 # ---------------------------------------------------------------------------
 # Tactical threat detection
@@ -223,3 +232,17 @@ def reload_ai() -> None:
     if _ai_instance is not None:
         # Construct a new instance so in-flight requests finish on the old one
         _ai_instance = FourInARowAI(_ai_instance.checkpoint_path, _ai_instance.mcts_sims)
+
+
+def get_ai_for_difficulty(difficulty: str = "medium") -> FourInARowAI:
+    """Return a cached FourInARowAI for the requested difficulty level.
+
+    Falls back to the default current-model singleton when a versioned
+    checkpoint file doesn't exist yet (e.g. hard/v3 still in training).
+    """
+    ckpt = DIFFICULTY_CHECKPOINTS.get(difficulty)
+    if ckpt is None or not os.path.exists(ckpt):
+        return get_ai()
+    if difficulty not in _ai_cache:
+        _ai_cache[difficulty] = FourInARowAI(ckpt, DEFAULT_MCTS_SIMS)
+    return _ai_cache[difficulty]

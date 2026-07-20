@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 from game import Connect4, ROWS, COLS, PLAYER1, PLAYER2
-from inference import get_ai, reload_ai, DEFAULT_CHECKPOINT
+from inference import get_ai, reload_ai, get_ai_for_difficulty, DEFAULT_CHECKPOINT
 
 # ---------------------------------------------------------------------------
 # Lifespan: load model once on startup
@@ -88,6 +88,7 @@ class BoardState(BaseModel):
     )
     current_player: int = Field(1, ge=1, le=2)
     use_mcts: bool = True
+    difficulty: str = "medium"  # 'easy' | 'medium' | 'hard'
 
     @field_validator("board")
     @classmethod
@@ -172,7 +173,7 @@ def get_move(data: BoardState):
     Given a board state, return the AI's recommended move plus analysis.
     """
     try:
-        ai = get_ai()
+        ai = get_ai_for_difficulty(data.difficulty)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
 

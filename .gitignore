@@ -1,6 +1,6 @@
 # Trained model checkpoints (can be large — use Git LFS or exclude entirely)
-models/*.pt
-models/*.pth
+# models/*.pt
+# models/*.pth
 
 # Python
 __pycache__/

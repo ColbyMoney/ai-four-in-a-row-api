@@ -1,0 +1,63 @@
+2026-07-19 15:58:13  INFO   [15:58:13] Log file: logs\training_log_20260719_155813.txt
+2026-07-19 15:58:13  INFO   [15:58:13] Training on: cuda
+2026-07-19 15:58:13  INFO   [15:58:13] GPU: NVIDIA GeForce RTX 4070 Ti
+2026-07-19 15:58:19  INFO   [15:58:19] Resumed  | total_games=11000 | starting iteration 12/100
+2026-07-19 15:58:19  INFO   
+[15:58:19] === Iteration 12/100 | total games so far: 11000 ===
+2026-07-19 15:58:19  INFO   [15:58:19] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 16:35:51  INFO   [16:35:51] Self-play done | 34505 experiences | buffer=34505 | 2251.8s  (2.25s/game)
+2026-07-19 16:35:57  INFO   [16:35:57] Training done | avg_loss=0.9145 | steps=335 | 5.6s
+2026-07-19 16:35:57  INFO   [16:35:57] Saved → models\ai-four-in-a-row-model-iteration-v3-12000.pt
+2026-07-19 16:35:57  INFO   [16:35:57] Iteration 12 done | 2257.4s | ETA 3310.9 min
+2026-07-19 16:35:57  INFO   
+[16:35:57] === Iteration 13/100 | total games so far: 12000 ===
+2026-07-19 16:35:57  INFO   [16:35:57] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 17:12:06  INFO   [17:12:06] Self-play done | 34216 experiences | buffer=50000 | 2169.5s  (2.17s/game)
+2026-07-19 17:12:11  INFO   [17:12:11] Training done | avg_loss=0.9028 | steps=330 | 4.7s
+2026-07-19 17:12:11  INFO   [17:12:11] Saved → models\ai-four-in-a-row-model-iteration-v3-13000.pt
+2026-07-19 17:12:11  INFO   [17:12:11] Iteration 13 done | 2174.2s | ETA 3212.9 min
+2026-07-19 17:12:11  INFO   
+[17:12:11] === Iteration 14/100 | total games so far: 13000 ===
+2026-07-19 17:12:11  INFO   [17:12:11] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 17:50:11  INFO   [17:50:11] Self-play done | 35143 experiences | buffer=50000 | 2279.8s  (2.28s/game)
+2026-07-19 17:50:16  INFO   [17:50:16] Training done | avg_loss=0.8775 | steps=340 | 5.5s
+2026-07-19 17:50:16  INFO   [17:50:16] Saved → models\ai-four-in-a-row-model-iteration-v3-14000.pt
+2026-07-19 17:50:16  INFO   [17:50:16] Iteration 14 done | 2285.3s | ETA 3209.2 min
+2026-07-19 17:50:16  INFO   
+[17:50:16] === Iteration 15/100 | total games so far: 14000 ===
+2026-07-19 17:50:16  INFO   [17:50:16] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 18:31:18  INFO   [18:31:18] Self-play done | 35264 experiences | buffer=50000 | 2461.8s  (2.46s/game)
+2026-07-19 18:31:23  INFO   [18:31:23] Training done | avg_loss=0.8404 | steps=340 | 4.9s
+2026-07-19 18:31:23  INFO   [18:31:23] Saved → models\ai-four-in-a-row-model-iteration-v3-15000.pt
+2026-07-19 18:31:23  INFO   [18:31:23] Iteration 15 done | 2466.7s | ETA 3252.5 min
+2026-07-19 18:31:23  INFO   
+[18:31:23] === Iteration 16/100 | total games so far: 15000 ===
+2026-07-19 18:31:23  INFO   [18:31:23] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 19:21:17  INFO   [19:21:17] Self-play done | 35043 experiences | buffer=50000 | 2994.3s  (2.99s/game)
+2026-07-19 19:21:25  INFO   [19:21:25] Training done | avg_loss=0.8189 | steps=340 | 7.3s
+2026-07-19 19:21:25  INFO   [19:21:25] Saved → models\ai-four-in-a-row-model-iteration-v3-16000.pt
+2026-07-19 19:21:25  INFO   [19:21:25] Iteration 16 done | 3001.6s | ETA 3411.9 min
+2026-07-19 19:21:25  INFO   
+[19:21:25] === Iteration 17/100 | total games so far: 16000 ===
+2026-07-19 19:21:25  INFO   [19:21:25] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 20:29:06  INFO   [20:29:06] Self-play done | 35830 experiences | buffer=50000 | 4061.4s  (4.06s/game)
+2026-07-19 20:29:13  INFO   [20:29:13] Training done | avg_loss=0.7837 | steps=345 | 7.3s
+2026-07-19 20:29:13  INFO   [20:29:13] Saved → models\ai-four-in-a-row-model-iteration-v3-17000.pt
+2026-07-19 20:29:13  INFO   [20:29:13] Iteration 17 done | 4068.7s | ETA 3872.4 min
+2026-07-19 20:29:13  INFO   
+[20:29:13] === Iteration 18/100 | total games so far: 17000 ===
+2026-07-19 20:29:13  INFO   [20:29:13] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 21:12:50  INFO   [21:12:50] Self-play done | 35278 experiences | buffer=50000 | 2616.6s  (2.62s/game)
+2026-07-19 21:12:55  INFO   [21:12:55] Training done | avg_loss=0.7944 | steps=340 | 5.3s
+2026-07-19 21:12:55  INFO   [21:12:55] Saved → models\ai-four-in-a-row-model-iteration-v3-18000.pt
+2026-07-19 21:12:55  INFO   [21:12:55] Iteration 18 done | 2621.9s | ETA 3948.1 min
+2026-07-19 21:12:55  INFO   
+[21:12:55] === Iteration 19/100 | total games so far: 18000 ===
+2026-07-19 21:12:55  INFO   [21:12:55] Self-play  1000 games | 250 sims/move | 200 parallel
+2026-07-19 21:49:19  INFO   [21:49:19] Self-play done | 35843 experiences | buffer=50000 | 2183.6s  (2.18s/game)
+2026-07-19 21:49:24  INFO   [21:49:24] Training done | avg_loss=0.7717 | steps=350 | 5.0s
+2026-07-19 21:49:24  INFO   [21:49:24] Saved → models\ai-four-in-a-row-model-iteration-v3-19000.pt
+2026-07-19 21:49:24  INFO   [21:49:24] Iteration 19 done | 2188.7s | ETA 3873.8 min
+2026-07-19 21:49:24  INFO   
+[21:49:24] === Iteration 20/100 | total games so far: 19000 ===
+2026-07-19 21:49:24  INFO   [21:49:24] Self-play  1000 games | 250 sims/move | 200 parallel

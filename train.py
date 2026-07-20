@@ -10,8 +10,10 @@ A snapshot is saved after every iteration:
     models/ai-four-in-a-row-model-iteration-{total_games}.pt
 """
 
+import logging
 import math
 import os
+import re
 import random
 import time
 from collections import deque
@@ -56,6 +58,29 @@ if DEVICE == "cuda":
 def ts() -> str:
     """Timestamp prefix for log lines."""
     return datetime.now().strftime("[%H:%M:%S]")
+
+
+# ---------------------------------------------------------------------------
+# Persistent file logging
+# ---------------------------------------------------------------------------
+class _FlushingFileHandler(logging.FileHandler):
+    """FileHandler that flushes after every record so partial logs are readable."""
+    def emit(self, record: logging.LogRecord) -> None:
+        super().emit(record)
+        self.flush()
+
+
+_logger: logging.Logger | None = None
+
+
+def lprint(msg: str, level: int = logging.INFO) -> None:
+    """
+    Print to the terminal (unchanged) and mirror to the training log file.
+    Falls back to print-only before logging is configured.
+    """
+    print(msg)
+    if _logger is not None:
+        _logger.log(level, msg)
 
 
 # ---------------------------------------------------------------------------
@@ -210,6 +235,16 @@ def self_play_batch(net: FourInARowNet, num_games: int) -> List[Experience]:
                 else:
                     move = int(np.argmax(pi))
 
+                # Force the first two moves to be uniformly random regardless
+                # of what MCTS recommends.  This prevents the model from
+                # converging on a single opening line early in training and
+                # ensures all 7 opening columns (and 49 response pairs) are
+                # explored.  The network will naturally learn that the center
+                # column is optimal by seeing diverse outcomes, not by being
+                # steered there.
+                if move_counts[game_idx] < 2:
+                    move = random.choice(game.get_valid_moves())
+
                 game.make_move(move)
                 move_counts[game_idx] += 1
 
@@ -267,39 +302,138 @@ def save_iteration_checkpoint(net: FourInARowNet, total_games: int) -> None:
     os.makedirs(CHECKPOINT_DIR, exist_ok=True)
     state     = {"total_games": total_games, "model_state": net.state_dict()}
     iter_path = os.path.join(
-        CHECKPOINT_DIR, f"ai-four-in-a-row-model-iteration-v2-{total_games}.pt"
+        CHECKPOINT_DIR, f"ai-four-in-a-row-model-iteration-v3-{total_games}.pt"
     )
     torch.save(state, iter_path)
     torch.save(state, CHECKPOINT_PATH)
-    print(f"{ts()} Saved → {iter_path}")
+    lprint(f"{ts()} Saved → {iter_path}")
 
+
+# ---------------------------------------------------------------------------
+# Checkpoint resume helpers
+# ---------------------------------------------------------------------------
+_CKPT_RE = re.compile(r"ai-four-in-a-row-model-iteration-v3-(\d+)\.pt$")
+
+
+def find_latest_checkpoint() -> tuple[str, int] | None:
+    """
+    Scan CHECKPOINT_DIR for versioned checkpoint files.
+    Returns (path, total_games) for the highest total_games found,
+    or None if the directory doesn't exist or contains no valid files.
+    Ignores the iteration-0 seed checkpoint (no training done yet).
+    """
+    if not os.path.isdir(CHECKPOINT_DIR):
+        return None
+
+    best_games = 0
+    best_path: str | None = None
+
+    for fname in os.listdir(CHECKPOINT_DIR):
+        m = _CKPT_RE.match(fname)
+        if m:
+            games = int(m.group(1))
+            if games > best_games:
+                best_games = games
+                best_path  = os.path.join(CHECKPOINT_DIR, fname)
+
+    return (best_path, best_games) if best_path else None
 
 # ---------------------------------------------------------------------------
 # Main loop
 # ---------------------------------------------------------------------------
 def main() -> None:
-    print(f"{ts()} Training on: {DEVICE}")
+    global _logger
+
+    # ── Logging setup (file only — terminal handled by print) ────────────────
+    log_dir  = "logs"
+    os.makedirs(log_dir, exist_ok=True)
+    log_file = os.path.join(
+        log_dir,
+        f"training_log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
+    )
+    _logger = logging.getLogger("train")
+    _logger.setLevel(logging.DEBUG)
+    _logger.propagate = False          # don't duplicate to root logger
+    _fh = _FlushingFileHandler(log_file, encoding="utf-8")
+    _fh.setFormatter(logging.Formatter(
+        "%(asctime)s  %(levelname)-5s  %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    ))
+    _logger.addHandler(_fh)
+
+    lprint(f"{ts()} Log file: {log_file}")
+    lprint(f"{ts()} Training on: {DEVICE}")
     if DEVICE == "cuda":
-        print(f"{ts()} GPU: {torch.cuda.get_device_name(0)}")
+        lprint(f"{ts()} GPU: {torch.cuda.get_device_name(0)}")
 
     net       = build_model().to(DEVICE)
     optimizer = Adam(net.parameters(), lr=LR, weight_decay=L2_REG)
-    scheduler = CosineAnnealingLR(optimizer, T_max=NUM_ITERATIONS)
     scaler    = GradScaler("cuda", enabled=(DEVICE == "cuda"))
     replay_buffer: deque = deque(maxlen=REPLAY_BUFFER_SIZE)
 
+    # ── Resume from checkpoint ───────────────────────────────────────────────
     total_games = 0
+    start_iter  = 1
+    completed   = 0
+    latest      = find_latest_checkpoint()
+
+    if latest:
+        ckpt_path, ckpt_games = latest
+        completed_found = ckpt_games // GAMES_PER_ITER
+        ans = input(
+            f"{ts()} Resume from {os.path.basename(ckpt_path)} "
+            f"({ckpt_games} games, {completed_found} iterations done)? (y/n): "
+        ).strip().lower()
+        if ans == "y":
+            try:
+                state = torch.load(ckpt_path, map_location=DEVICE, weights_only=True)
+                if "model_state" not in state:
+                    raise KeyError("checkpoint is missing 'model_state'")
+                net.load_state_dict(state["model_state"])
+                total_games = ckpt_games
+                start_iter  = completed_found + 1
+                completed   = completed_found
+                # Keep CHECKPOINT_PATH current so workers always find latest weights
+                torch.save(state, CHECKPOINT_PATH)
+                lprint(f"{ts()} Resumed  | total_games={total_games} | "
+                      f"starting iteration {start_iter}/{NUM_ITERATIONS}")
+            except Exception as exc:
+                lprint(
+                    f"{ts()} WARNING: could not load checkpoint ({exc}) — starting fresh",
+                    logging.ERROR,
+                )
+                if _logger:
+                    _logger.exception("Full traceback for checkpoint load failure")
+                total_games = 0
+                start_iter  = 1
+                completed   = 0
+        else:
+            lprint(f"{ts()} Starting fresh.")
+    else:
+        lprint(f"{ts()} No checkpoint found — starting fresh.")
+
+    # Pass last_epoch=completed-1 so __init__'s internal step() lands exactly
+    # at position `completed` with no manual loop and no PyTorch UserWarning.
+    # When resuming (completed > 0, last_epoch >= 0) PyTorch requires
+    # 'initial_lr' to already exist in the param groups — seed it from the
+    # current LR before the scheduler reads it.
+    if completed > 0:
+        for group in optimizer.param_groups:
+            group.setdefault("initial_lr", group["lr"])
+    scheduler = CosineAnnealingLR(optimizer, T_max=NUM_ITERATIONS,
+                                  last_epoch=completed - 1)
+
     iter_times: List[float] = []
 
-    for iteration in range(1, NUM_ITERATIONS + 1):
+    for iteration in range(start_iter, NUM_ITERATIONS + 1):
         t_iter = time.time()
-        print(f"\n{ts()} === Iteration {iteration}/{NUM_ITERATIONS} | "
+        lprint(f"\n{ts()} === Iteration {iteration}/{NUM_ITERATIONS} | "
               f"total games so far: {total_games} ===")
 
         # ── Self-play ────────────────────────────────────────────────────────
         net.eval()
         t_sp = time.time()
-        print(f"{ts()} Self-play  {GAMES_PER_ITER} games | "
+        lprint(f"{ts()} Self-play  {GAMES_PER_ITER} games | "
               f"{MCTS_SIMS} sims/move | {PARALLEL_GAMES} parallel")
 
         experiences = self_play_batch(net, GAMES_PER_ITER)
@@ -307,7 +441,7 @@ def main() -> None:
         total_games += GAMES_PER_ITER
         sp_elapsed   = time.time() - t_sp
 
-        print(f"{ts()} Self-play done | {len(experiences)} experiences | "
+        lprint(f"{ts()} Self-play done | {len(experiences)} experiences | "
               f"buffer={len(replay_buffer)} | "
               f"{sp_elapsed:.1f}s  ({sp_elapsed / GAMES_PER_ITER:.2f}s/game)")
 
@@ -326,7 +460,7 @@ def main() -> None:
 
         avg_loss   = total_loss / steps if steps else 0.0
         tr_elapsed = time.time() - t_tr
-        print(f"{ts()} Training done | avg_loss={avg_loss:.4f} | "
+        lprint(f"{ts()} Training done | avg_loss={avg_loss:.4f} | "
               f"steps={steps} | {tr_elapsed:.1f}s")
 
         # ── Checkpoint ───────────────────────────────────────────────────────
@@ -337,10 +471,10 @@ def main() -> None:
         iter_times.append(iter_elapsed)
         rolling_avg  = sum(iter_times[-5:]) / len(iter_times[-5:])
         remaining    = rolling_avg * (NUM_ITERATIONS - iteration)
-        print(f"{ts()} Iteration {iteration} done | "
+        lprint(f"{ts()} Iteration {iteration} done | "
               f"{iter_elapsed:.1f}s | ETA {remaining / 60:.1f} min")
 
-    print(f"\n{ts()} Training complete. Total self-play games: {total_games}")
+    lprint(f"\n{ts()} Training complete. Total self-play games: {total_games}")
 
 
 if __name__ == "__main__":

@@ -20,12 +20,12 @@ from train import batched_mcts
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 DEFAULT_CHECKPOINT = os.path.join("models", "ai-four-in-a-row-model-iteration-current.pt")
-DEFAULT_MCTS_SIMS = 500  # more sims at inference time for stronger play
+DEFAULT_MCTS_SIMS = 50  # more sims at inference time for stronger play
 
 DIFFICULTY_CHECKPOINTS: dict[str, str] = {
     "medium":   os.path.join("models", "ai-four-in-a-row-model-iteration-v1-45000.pt"),
     "hard": os.path.join("models", "ai-four-in-a-row-model-iteration-v2-13000.pt"),
-    "legendary":   os.path.join("models", "ai-four-in-a-row-model-iteration-v3-50000.pt"),
+    "legendary":   os.path.join("models", "ai-four-in-a-row-model-iteration-v3-41000.pt"),
 }
 
 # Cache one FourInARowAI instance per difficulty so repeated API calls don't reload weights.
@@ -55,7 +55,7 @@ class FourInARowAI:
         total_games = checkpoint.get("total_games", checkpoint.get("iteration", "?"))
         print(f"Loaded model from '{path}' (total_games={total_games})")
 
-    def best_move(self, game: Connect4, use_mcts: bool = True) -> int:
+    def best_move(self, game: Connect4, use_mcts: bool) -> int:
         """
         Return the column index of the best move.
 
